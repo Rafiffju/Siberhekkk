@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FruitGuard AI — Sima Arome Raw Material QC</title>
+    <meta name="description" content="FruitGuard AI: Intelligent computer vision system for fruit & raw material quality control at Sima Arome. Detects ripeness, colour, defects, and foreign matter automatically.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <!-- ═══ APP HEADER ═══════════════════════════════════════ -->
+    <header class="app-header" role="banner">
+        <div class="header-left">
+            <div class="logo-mark">
+                <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="14" cy="14" r="13" stroke="#F28C28" stroke-width="2"/>
+                    <path d="M8 16 Q14 8 20 16 Q14 22 8 16Z" fill="#F28C28"/>
+                    <line x1="14" y1="8" x2="16" y2="4" stroke="#F28C28" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <span class="logo-brand">FruitGuard</span>
+                <span class="logo-ai">AI</span>
+            </div>
+            <div class="logo-divider"></div>
+            <div class="logo-sub">Sima Arome &nbsp;·&nbsp; Raw Material QC</div>
+        </div>
+
+        <div class="header-center">
+            <nav class="tab-nav" role="navigation" aria-label="Main navigation">
+                <button id="tab-live"      class="tab-btn active" aria-selected="true">
+                    <span class="tab-icon">◉</span> Live Scanner
+                </button>
+                <button id="tab-upload"    class="tab-btn" aria-selected="false">
+                    <span class="tab-icon">⬆</span> Upload Foto
+                </button>
+                <button id="tab-dashboard" class="tab-btn" aria-selected="false">
+                    <span class="tab-icon">▤</span> Dashboard
+                </button>
+                <button id="tab-history"   class="tab-btn" aria-selected="false">
+                    <span class="tab-icon">≡</span> Log Inspeksi
+                </button>
+            </nav>
+        </div>
+
+        <div class="header-right">
+            <div class="system-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-label">SYSTEM READY</span>
+            </div>
+            <div class="engine-badge" id="engine-badge">
+                <span class="engine-icon">⚡</span>
+                <span id="engine-label">Loading...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ═══ MAIN APP BODY ════════════════════════════════════ -->
+    <div class="app-body">
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- TAB 1: LIVE SCANNER                               -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div id="view-live" class="tab-view active">
+            <div class="live-layout">
+
+                <!-- LEFT: Controls -->
+                <aside class="live-sidebar">
+                    <!-- Lot Number -->
+                    <div class="sidebar-card">
+                        <div class="card-label">🏷️ Nomor Lot</div>
+                        <div class="lot-input-row">
+                            <input type="text" id="input-lot" value="LOT-001" placeholder="LOT-001" aria-label="Lot Number">
+                            <button id="btn-set-lot" class="btn-set-lot">SET</button>
+                        </div>
+                        <div class="lot-status" id="lot-status">Lot aktif: <strong>LOT-001</strong></div>
+                    </div>
+
+                    <!-- Simulator Calibration -->
+                    <div class="sidebar-card">
+                        <div class="card-label">⚙ Kalibrasi Simulator</div>
+                        <div class="select-wrapper">
+                            <select id="select-fruit" aria-label="Select fruit type">
+                                <option value="Apple">🍎 Apple (Apel)</option>
+                                <option value="Banana">🍌 Banana (Pisang)</option>
+                                <option value="Orange">🍊 Orange (Jeruk)</option>
+                                <option value="Spinach">🥬 Spinach (Bayam)</option>
+                                <option value="Mushroom">🍄 Mushroom (Jamur)</option>
+                            </select>
+                        </div>
+                        <div class="select-wrapper">
+                            <select id="select-condition" aria-label="Select condition">
+                                <option value="Healthy">Healthy — Segar</option>
+                                <option value="Mild Mold">Mild Mold — Jamur Ringan</option>
+                                <option value="Rotten Bruise">Rotten Bruise — Busuk Sebagian</option>
+                                <option value="Severely Decayed">Severely Decayed — Busuk Parah</option>
+                            </select>
+                        </div>
+                        <label class="toggle-row">
+                            <span class="toggle-label">Mode Simulator</span>
+                            <input type="checkbox" id="toggle-simulation" checked role="switch">
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                        </label>
+                    </div>
+
+                    <!-- QC Result Summary -->
+                    <div class="sidebar-card qc-result-card">
+                        <div class="card-label">📋 Hasil QC Real-time</div>
+                        <div class="qc-fruit-name" id="side-fruit-name">—</div>
+                        <div class="qc-conf" id="side-conf">— % akurasi</div>
+                        <div class="grade-badge-large" id="side-grade" data-grade="">—</div>
+                        <div class="qc-tip-mini" id="side-tip">Arahkan bahan baku ke kamera...</div>
+                        <button id="btn-log-scan" class="btn-log">
+                            💾 &nbsp; Log Hasil Inspeksi
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- CENTER: Camera Feed -->
+                <main class="live-camera-area">
+                    <div class="camera-wrapper">
+                        <img id="camera-feed" src="/video_feed" alt="Live QC Camera Feed" class="camera-feed">
+                        <div class="camera-overlay-tl">LIVE · QC INSPECTION</div>
+                        <div class="camera-overlay-br" id="cam-lot-overlay">LOT-001</div>
+                    </div>
+                </main>
+
+                <!-- RIGHT: Telemetry -->
+                <section class="live-telemetry" aria-label="QC Metrics">
+                    <div class="telemetry-header">
+                        <span class="tel-title">Spectral Analysis</span>
+                        <span class="tel-subtitle">Live Telemetry</span>
+                    </div>
+
+                    <div class="tel-fruit" id="tel-fruit-name">—</div>
+
+                    <!-- Metric cards -->
+                    <div class="metric-list">
+                        <!-- Ripeness -->
+                        <div class="metric-item">
+                            <div class="metric-row">
+                                <div>
+                                    <div class="metric-name">Ripeness Index</div>
+                                    <div class="metric-desc">Kematangan bahan baku</div>
+                                </div>
+                                <span class="metric-val" id="val-ripeness">0%</span>
+                            </div>
+                            <div class="metric-track">
+                                <div class="metric-bar" id="bar-ripeness"></div>
+                            </div>
+                            <div class="metric-footer">
+                                <span>SPECTRAL QC</span>
+                                <span class="metric-status-tag" id="tag-ripeness">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Colour -->
+                        <div class="metric-item">
+                            <div class="metric-row">
+                                <div>
+                                    <div class="metric-name">Colour Consistency</div>
+                                    <div class="metric-desc">Keseragaman pigmen warna</div>
+                                </div>
+                                <span class="metric-val" id="val-colour">0%</span>
+                            </div>
+                            <div class="metric-track">
+                                <div class="metric-bar colour" id="bar-colour"></div>
+                            </div>
+                            <div class="metric-footer">
+                                <span>PIGMENT QC</span>
+                                <span class="metric-status-tag" id="tag-colour">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Defects -->
+                        <div class="metric-item">
+                            <div class="metric-row">
+                                <div>
+                                    <div class="metric-name">Defect Index</div>
+                                    <div class="metric-desc">Lesi permukaan & jamur</div>
+                                </div>
+                                <span class="metric-val" id="val-defects">0%</span>
+                            </div>
+                            <div class="metric-track">
+                                <div class="metric-bar defect" id="bar-defects"></div>
+                            </div>
+                            <div class="metric-footer">
+                                <span>DEFECT SCAN</span>
+                                <span class="metric-status-tag" id="tag-defects">—</span>
+                            </div>
+                        </div>
+
+                        <!-- Foreign Matter -->
+                        <div class="metric-item">
+                            <div class="metric-row">
+                                <div>
+                                    <div class="metric-name">Foreign Matter</div>
+                                    <div class="metric-desc">Benda asing (tanah, plastik)</div>
+                                </div>
+                                <span class="metric-val" id="val-foreign">0%</span>
+                            </div>
+                            <div class="metric-track">
+                                <div class="metric-bar foreign" id="bar-foreign"></div>
+                            </div>
+                            <div class="metric-footer">
+                                <span>CONTAM CHECK</span>
+                                <span class="metric-status-tag" id="tag-foreign">—</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QC Decision -->
+                    <div class="qc-decision-box">
+                        <div class="qc-decision-label">QC DECISION</div>
+                        <div class="qc-decision-grade" id="tel-grade" data-grade="">—</div>
+                        <div class="qc-decision-desc" id="tel-grade-desc">Menunggu data inspeksi...</div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- TAB 2: UPLOAD FOTO                                -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div id="view-upload" class="tab-view">
+            <div class="upload-layout">
+                <div class="upload-left">
+                    <div class="upload-title">Analisis Foto Bahan Baku</div>
+                    <div class="upload-subtitle">Upload foto buah / bahan baku dari dataset Roboflow atau kamera, lalu sistem AI akan menganalisis kualitasnya secara instan.</div>
+
+                    <div class="drop-zone" id="drop-zone" role="button" tabindex="0" aria-label="Upload image area">
+                        <div class="drop-icon">📷</div>
+                        <div class="drop-text">Seret & Lepas foto di sini</div>
+                        <div class="drop-sub">atau klik untuk memilih file</div>
+                        <div class="drop-format">Format: JPG, PNG, WEBP · Maks. 10MB</div>
+                        <input type="file" id="file-input" accept="image/*" hidden aria-label="File upload">
+                    </div>
+
+                    <div class="upload-preview-wrapper" id="upload-preview-wrapper" hidden>
+                        <img id="upload-preview" src="" alt="Preview gambar yang diupload" class="upload-preview">
+                        <button id="btn-analyze" class="btn-analyze">
+                            🔍 &nbsp; Analisis dengan AI
+                        </button>
+                        <button id="btn-clear-upload" class="btn-clear-upload">✕ Ganti Foto</button>
+                    </div>
+                </div>
+
+                <div class="upload-right">
+                    <div class="upload-result-panel" id="upload-result" aria-live="polite">
+                        <div class="result-placeholder" id="result-placeholder">
+                            <div class="result-ph-icon">⟳</div>
+                            <div class="result-ph-text">Hasil analisis AI akan muncul di sini setelah foto diupload dan diproses.</div>
+                        </div>
+                        <div class="result-content" id="result-content" hidden>
+                            <div class="result-header">
+                                <div class="result-name" id="res-name">—</div>
+                                <div class="result-grade-badge" id="res-grade" data-grade="">—</div>
+                            </div>
+                            <div class="result-conf" id="res-conf">— % akurasi</div>
+                            <div class="result-engine" id="res-engine">—</div>
+                            <hr class="result-divider">
+                            <div class="result-metrics">
+                                <div class="res-metric">
+                                    <span>Ripeness</span>
+                                    <span id="res-ripeness">—</span>
+                                </div>
+                                <div class="res-metric">
+                                    <span>Colour</span>
+                                    <span id="res-colour">—</span>
+                                </div>
+                                <div class="res-metric">
+                                    <span>Defects</span>
+                                    <span id="res-defects">—</span>
+                                </div>
+                                <div class="res-metric">
+                                    <span>Foreign Matter</span>
+                                    <span id="res-foreign">—</span>
+                                </div>
+                            </div>
+                            <hr class="result-divider">
+                            <div class="result-tip-label">💡 Saran QC</div>
+                            <div class="result-tip" id="res-tip">—</div>
+                            <button id="btn-log-upload" class="btn-log" style="margin-top: 16px; width: 100%;">
+                                💾 &nbsp; Simpan ke Log Inspeksi
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- TAB 3: DASHBOARD                                  -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div id="view-dashboard" class="tab-view">
+            <div class="dashboard-layout">
+
+                <div class="dashboard-header-row">
+                    <div class="dash-title">QC Intelligence Dashboard</div>
+                    <div class="dash-subtitle">Ringkasan statistik inspeksi bahan baku Sima Arome</div>
+                    <button id="btn-refresh-stats" class="btn-refresh">↻ Refresh</button>
+                </div>
+
+                <!-- KPI Cards Row -->
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">📦</div>
+                        <div class="kpi-value" id="kpi-total">0</div>
+                        <div class="kpi-label">Total Inspeksi</div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-icon">✅</div>
+                        <div class="kpi-value" id="kpi-pass">0%</div>
+                        <div class="kpi-label">Pass Rate</div>
+                    </div>
+                    <div class="kpi-card kpi-red">
+                        <div class="kpi-icon">❌</div>
+                        <div class="kpi-value" id="kpi-reject">0%</div>
+                        <div class="kpi-label">Reject Rate</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🏆</div>
+                        <div class="kpi-value" id="kpi-top-fruit" style="font-size: 18px;">—</div>
+                        <div class="kpi-label">Bahan Terbanyak</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⚡</div>
+                        <div class="kpi-value" id="kpi-engine" style="font-size: 13px; line-height: 1.3;">—</div>
+                        <div class="kpi-label">AI Engine Aktif</div>
+                    </div>
+                </div>
+
+                <!-- Grade Distribution -->
+                <div class="dash-section">
+                    <div class="dash-section-title">Distribusi Grade QC</div>
+                    <div class="grade-bars" id="grade-bars">
+                        <div class="grade-bar-item">
+                            <div class="grade-bar-label grade-a">Grade A</div>
+                            <div class="grade-bar-track"><div class="grade-bar-fill grade-a-fill" id="fill-a"></div></div>
+                            <div class="grade-bar-count" id="count-a">0</div>
+                        </div>
+                        <div class="grade-bar-item">
+                            <div class="grade-bar-label grade-b">Grade B</div>
+                            <div class="grade-bar-track"><div class="grade-bar-fill grade-b-fill" id="fill-b"></div></div>
+                            <div class="grade-bar-count" id="count-b">0</div>
+                        </div>
+                        <div class="grade-bar-item">
+                            <div class="grade-bar-label grade-c">Grade C</div>
+                            <div class="grade-bar-track"><div class="grade-bar-fill grade-c-fill" id="fill-c"></div></div>
+                            <div class="grade-bar-count" id="count-c">0</div>
+                        </div>
+                        <div class="grade-bar-item">
+                            <div class="grade-bar-label grade-r">REJECT</div>
+                            <div class="grade-bar-track"><div class="grade-bar-fill grade-r-fill" id="fill-r"></div></div>
+                            <div class="grade-bar-count" id="count-r">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fruit Volume Distribution -->
+                <div class="dash-section">
+                    <div class="dash-section-title">Volume per Bahan Baku</div>
+                    <div class="fruit-dist" id="fruit-dist">
+                        <div class="no-data-msg">Belum ada data inspeksi. Mulai inspeksi di tab Live Scanner.</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════ -->
+        <!-- TAB 4: LOG INSPEKSI                               -->
+        <!-- ══════════════════════════════════════════════════ -->
+        <div id="view-history" class="tab-view">
+            <div class="history-layout">
+                <div class="history-toolbar">
+                    <div class="history-title">Log Inspeksi QC</div>
+                    <div class="history-actions">
+                        <span class="history-count" id="history-count">0 entri</span>
+                        <button id="btn-clear-history" class="btn-danger-sm">🗑 Hapus Semua</button>
+                    </div>
+                </div>
+                <div class="history-grid" id="history-grid">
+                    <div class="no-data-msg">Belum ada log inspeksi.</div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- end .app-body -->
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

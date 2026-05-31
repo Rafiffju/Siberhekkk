@@ -1,0 +1,21 @@
+# FruitGuard AI — Python Dependencies
+# Install with: pip install -r requirements.txt
+
+# ── Core Framework ────────────────────────────────────────────
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# ── Computer Vision ───────────────────────────────────────────
+opencv-python>=4.8.0
+numpy>=1.23.0
+
+# ── AI Engine: YOLOv8 (recommended — Tier 1) ─────────────────
+# Provides the best detection accuracy for Roboflow datasets.
+ultralytics>=8.0.0
+
+# ── AI Engine: MobileNetV2 / Keras (Tier 2, optional) ────────
+# Only needed if you plan to run scripts/train_keras.py locally.
+# tensorflow>=2.12.0
+
+# ── Dataset Management (for Roboflow integration) ────────────
+# roboflow>=1.1.0
